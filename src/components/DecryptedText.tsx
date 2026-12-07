@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { motion, HTMLMotionProps } from 'framer-motion'
 
 const styles = {
@@ -220,19 +220,34 @@ export default function DecryptedText({
             <span style={styles.srOnly}>{displayText}</span>
 
             <span aria-hidden="true">
-                {displayText.split('').map((char, index) => {
-                    const isRevealedOrDone =
-                        revealedIndices.has(index) || !isScrambling || !isHovering
-
-                    return (
-                        <span
-                            key={index}
-                            className={isRevealedOrDone ? className : encryptedClassName}
-                        >
-                            {char}
-                        </span>
-                    )
-                })}
+                {(() => {
+                    // Each word is its own non-breaking box, so a line only ever breaks between words
+                    let index = 0
+                    return displayText.split(/(\s+)/).map((token, tokenIndex) => {
+                        const start = index
+                        index += token.length
+                        const chars = token.split('').map((char, offset) => {
+                            const i = start + offset
+                            const isRevealedOrDone =
+                                revealedIndices.has(i) || !isScrambling || !isHovering
+                            return (
+                                <span
+                                    key={i}
+                                    className={isRevealedOrDone ? className : encryptedClassName}
+                                >
+                                    {char}
+                                </span>
+                            )
+                        })
+                        return /^\s+$/.test(token) ? (
+                            <React.Fragment key={tokenIndex}>{chars}</React.Fragment>
+                        ) : (
+                            <span key={tokenIndex} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+                                {chars}
+                            </span>
+                        )
+                    })
+                })()}
             </span>
         </motion.span>
     )

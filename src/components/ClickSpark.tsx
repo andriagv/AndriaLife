@@ -30,7 +30,7 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
 }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const sparksRef = useRef<Spark[]>([]);
-    const startTimeRef = useRef<number | null>(null);
+    const startLoopRef = useRef<() => void>(() => {});
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -88,12 +88,9 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        let animationId: number;
+        let animationId: number | null = null;
 
         const draw = (timestamp: number) => {
-            if (!startTimeRef.current) {
-                startTimeRef.current = timestamp;
-            }
             ctx?.clearRect(0, 0, canvas.width, canvas.height);
 
             sparksRef.current = sparksRef.current.filter((spark: Spark) => {
@@ -123,13 +120,17 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
                 return true;
             });
 
-            animationId = requestAnimationFrame(draw);
+            // Idle once the last spark is gone: this canvas covers the whole page
+            animationId = sparksRef.current.length ? requestAnimationFrame(draw) : null;
         };
 
-        animationId = requestAnimationFrame(draw);
+        startLoopRef.current = () => {
+            if (animationId === null) animationId = requestAnimationFrame(draw);
+        };
+        if (sparksRef.current.length) startLoopRef.current();
 
         return () => {
-            cancelAnimationFrame(animationId);
+            if (animationId !== null) cancelAnimationFrame(animationId);
         };
     }, [sparkColor, sparkSize, sparkRadius, sparkCount, duration, easeFunc, extraScale]);
 
@@ -149,6 +150,7 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
         }));
 
         sparksRef.current.push(...newSparks);
+        startLoopRef.current();
     };
 
     return (

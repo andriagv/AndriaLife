@@ -37,7 +37,8 @@ const GroupedProjectGrid: React.FC<GroupedProjectGridProps> = ({ projects, group
     <div className="space-y-16">
       {visible.map((group) => (
         <div key={group.id}>
-          <h3 className="text-3xl font-bold text-center mb-12">{group.title}</h3>
+          {/* With one filter picked, the highlighted button already says what is shown */}
+          {filter === "all" && <h3 className="text-3xl font-bold text-center mb-12">{group.title}</h3>}
           {/* Flex rather than grid so that a group with one or two cards stays centered */}
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6 md:gap-8">
             {group.items.map((project, idx) => (
