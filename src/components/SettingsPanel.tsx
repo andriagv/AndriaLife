@@ -94,15 +94,16 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
             </SettingRow>
             <SettingRow label="Volume">
-              <div className="w-full flex items-center gap-2">
-                <Volume2 size={20} className="text-gray-700 dark:text-white/70" />
+              <div className="w-full min-w-0 flex items-center gap-3">
+                <Volume2 size={20} className="shrink-0 text-gray-700 dark:text-white/70" />
                 <input
                   type="range"
                   min="0"
                   max="100"
                   value={volume}
                   onChange={(e) => onVolumeChange(Number(e.target.value))}
-                  className="w-full h-2 bg-black/10 dark:bg-white/10 rounded-lg appearance-none cursor-pointer"
+                  aria-label="Volume"
+                  className="volume-slider w-full min-w-0 cursor-pointer"
                 />
               </div>
             </SettingRow>
@@ -115,8 +116,8 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
 const SettingRow: React.FC<{ label: string, children: React.ReactNode }> = ({ label, children }) => {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-gray-800 dark:text-white font-medium">{label}</span>
+    <div className="flex items-center justify-between gap-4">
+      <span className="text-gray-800 dark:text-white font-medium shrink-0">{label}</span>
       {children}
     </div>
   );

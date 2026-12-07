@@ -136,12 +136,26 @@ function ReflectBackground2({
 
     let startTime = Date.now();
 
-    const render = () => {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
+    // The canvas is as tall as the whole page. On phones, drawing it at full size every frame starves the voice
+    // assistant's audio, so draw a smaller buffer (the gradient is smooth, CSS scales it up) less often.
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    const scale = isTouch ? 0.25 : 1;
+    const frameInterval = isTouch ? 1000 / 20 : 0;
+    let lastFrame = -Infinity;
+
+    const render = (now: number = performance.now()) => {
+      animationId = requestAnimationFrame(render);
+      if (now - lastFrame < frameInterval) return;
+      lastFrame = now;
+
+      const width = Math.max(1, Math.round(canvas.clientWidth * scale));
+      const height = Math.max(1, Math.round(canvas.clientHeight * scale));
+      // Assigning width/height reallocates the buffer, even with an unchanged value
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+      }
 
       const currentTime = (Date.now() - startTime) / 1000;
 
@@ -149,7 +163,6 @@ function ReflectBackground2({
       gl.uniform1f(iTimeLocation, currentTime);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      animationId = requestAnimationFrame(render);
     };
 
     render();
@@ -176,7 +189,7 @@ function ReflectBackground2({
         className="absolute inset-0 -z-10 w-full max-w-screen h-full overflow-hidden"
         style={{ display: "block" }}
       />
-      <div className={`absolute inset-0 -z-10 ${finalBlurClass}`} />
+      <div className={`absolute inset-0 -z-10 ${finalBlurClass} [@media(pointer:coarse)]:backdrop-blur-none`} />
     </div>
   );
 }

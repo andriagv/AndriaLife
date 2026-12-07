@@ -197,7 +197,8 @@ const SectionedProjectLayout: React.FC<SectionedProjectLayoutProps> = ({ project
 
         return (
           <div key={section.id} className={isLast ? "" : "mb-16"}>
-            <h3 className="text-3xl font-bold text-center mb-12">{section.title}</h3>
+            {/* With one filter picked, the highlighted button already says what is shown */}
+            {filter === "all" && <h3 className="text-3xl font-bold text-center mb-12">{section.title}</h3>}
 
             {section.variant === "work" && (
               <div className="mx-auto max-w-4xl space-y-6">

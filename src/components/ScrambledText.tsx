@@ -33,7 +33,9 @@ const ScrambledText: React.FC<ScrambledTextProps> = ({
     if (!rootRef.current) return;
 
     const split = SplitText.create(rootRef.current.querySelector("p"), {
-      type: "chars",
+      // Words wrap as whole boxes; with per-letter boxes alone a line could break in the middle of a word
+      type: "words,chars",
+      wordsClass: "word",
       charsClass: "char",
     });
     charsRef.current = split.chars as HTMLElement[];

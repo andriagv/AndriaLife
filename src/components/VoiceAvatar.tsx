@@ -76,6 +76,31 @@ const VoiceAvatar: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
+  // At the very bottom of the page the floating assistant would sit on top of the footer: lift it by exactly the
+  // part of the footer that is on screen (--footer-lift is read by the bottom offsets below)
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const footer = document.querySelector("footer");
+      const lift = footer ? Math.max(0, Math.round(window.innerHeight - footer.getBoundingClientRect().top)) : 0;
+      root.style.setProperty("--footer-lift", `${lift}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+      root.style.removeProperty("--footer-lift");
+    };
+  }, []);
+
   const toggle = (value: boolean) => {
     touched.current = true;
     autoCollapsed.current = false;
@@ -86,9 +111,9 @@ const VoiceAvatar: React.FC = () => {
 
   const panelClass = docked
     ? [
-        `fixed bottom-4 ${sideClass} z-40 flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl`,
+        `fixed bottom-[calc(1rem+var(--footer-lift,0px))] ${sideClass} z-40 flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl`,
         // The assistant page needs ~545px of height at this width, plus ~40px for our header and border
-        "w-[min(340px,calc(100vw-2rem))] h-[min(600px,calc(100vh-6rem))]",
+        "w-[min(340px,calc(100vw-2rem))] h-[min(600px,calc(100vh-6rem-var(--footer-lift,0px)))]",
         minimized ? "invisible pointer-events-none" : "",
       ].join(" ")
     : "absolute inset-0 flex flex-col";
@@ -111,7 +136,7 @@ const VoiceAvatar: React.FC = () => {
         )}
         <iframe
           src={AVATAR_URL}
-          allow="microphone; autoplay"
+          allow="microphone; autoplay; speaker-selection"
           title={labels.ka.title}
           loading="lazy"
           // Transparent + color-scheme: normal, otherwise the browser paints a white box behind the (dark-mode) avatar page
@@ -124,7 +149,7 @@ const VoiceAvatar: React.FC = () => {
           type="button"
           onClick={() => toggle(false)}
           aria-label={text.open}
-          className={`fixed bottom-4 ${sideClass} z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105`}
+          className={`fixed bottom-[calc(1rem+var(--footer-lift,0px))] ${sideClass} z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105`}
         >
           <Mic size={24} />
         </button>
